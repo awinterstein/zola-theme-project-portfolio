@@ -1,17 +1,16 @@
-{% import "macros.html" as macros %}
 {% extends "base.html" %}
 
 {% block content %}
 {% block breadcrumb %}
 <div class="breadcrumbs text-sm">
   <ul>
-    <li><a href="{{ content::base_path() }}{% if lang != config.default_language%}{{ lang }}{% endif %}">Home</a></li>
+    <li><a href="{{ <content.base_path ctx={ctx} /> }}{% if lang != config.default_language%}{{ lang }}{% endif %}">Home</a></li>
     {% set current = section | default(value=page) %}
     {% for ancestor in current.ancestors %}
     {% if loop.first %}
     {% continue %}
     {% endif %}
-    {% set section = get_section(path=ancestor) %}
+    {% set section = get_section(path=ancestor | replace(from="." ~ lang ~ ".md", to=".md"), lang=lang) %}
     <li><a class="breadcrumb-path" href="{{ section.permalink }}">{{ section.title }}</a></li>
     {% endfor %}
     <li><a class="breadcrumb-path active" href="{{ current.permalink }}">{{ current.title }}</a></li>
@@ -27,8 +26,8 @@
       <!-- Project taxonomies -->
       <span class="flex items-center whitespace-nowrap">
         {% for project in page.taxonomies.projects -%}
-        {{ content::icon(id="inboxes", icons=icons) }}
-        <a class="py-1 items-center" href="{{ get_taxonomy_url(kind='projects', name=project, lang=lang) }}">
+        {{ <content.icon id="inboxes" ctx={ctx} /> }}
+        <a class="py-1 items-center" href="{{ get_taxonomy_url(kind='projects', term=project, lang=lang) }}">
           {{project}}
         </a>
         {%- endfor %}
@@ -38,12 +37,8 @@
       {% if page.extra.date_start %}
       <!-- Project date -->
       <span class="flex items-center whitespace-nowrap">
-        {{ content::icon(id="calendar_range", class="align-parent-top", icons=icons) }}
-        <span><time datetime="{{ page.date }}">{% if page.extra.date_start |
-            date(format='%Y') != page.date |
-            date(format='%Y') %}{{
-            page.extra.date_start | date(format='%Y') }} - {{ page.date | date(format='%Y')
-            }}{% else %}{{ page.date | date(format='%Y') }}{% endif %}</time></span>
+        {{ <content.icon id="calendar_range" class="align-parent-top" ctx={ctx} /> }}
+        <span><time datetime="{{ page.date }}">{% set year_start = page.extra.date_start | date(format="%Y") %}{% set year_end = page.date | date(format="%Y") %}{% if year_start != year_end %}{{ year_start }} - {% endif %}{{ year_end }}</time></span>
       </span>
       {%- endif %}
     </div>
@@ -51,7 +46,7 @@
     <!-- Content -->
     <div id="page-content" class="text-bold mt-2">
       {% if page.extra.image %}
-      <img class="h-auto w-96 rounded-lg lg:float-right lg:ml-4 my-2" src="{{ content::base_path() }}images/{{page.extra.image}}" />
+      <img class="h-auto w-96 rounded-lg lg:float-right lg:ml-4 my-2" src="{{ <content.base_path ctx={ctx} /> }}images/{{page.extra.image}}" />
       {% endif %}
       {% if page.description %}
       <p class="text-bold">{{ page.description | markdown(inline=true) | safe }}</p>
@@ -61,7 +56,7 @@
 
     <!-- Responsibilities -->
     {% if page.extra.responsibilities %}
-    <h2>{{ content::translate(value='Responsibilities', i18n=i18n, i18n_user=i18n_user) }}</h2>
+    <h2>{{ <content.translate value="Responsibilities" ctx={ctx} /> }}</h2>
     <ul>
       {% for responsibility in page.extra.responsibilities %}<li>{{ responsibility | markdown(inline=true) | safe }}</li>{% endfor %}
     </ul>
@@ -69,8 +64,8 @@
 
     <!-- Skills & Technologies Section -->
     {% if page.taxonomies.skills %}
-    <h2>{{ content::translate(value='skills_technologies', i18n=i18n, i18n_user=i18n_user) }}</h2>
-    {{ macros::project_list_skills(skills=page.taxonomies.skills, lang=lang, icons=icons) }}
+    <h2>{{ <content.translate value="skills_technologies" ctx={ctx} /> }}</h2>
+    {{ <portfolio.project_list_skills skills={page.taxonomies.skills} ctx={ctx} /> }}
     {% endif %}
 
 
@@ -104,7 +99,4 @@
   {% endif %}
 
 
-{% endblock %}
-
-{% block extra_js %}
 {% endblock %}

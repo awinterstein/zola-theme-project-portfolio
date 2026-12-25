@@ -1,0 +1,117 @@
+{#-
+    Components for the projects and skills of the portfolio.
+
+    They need the parameter 'ctx', that is created in 'base.html' (see 'content.html' for more information).
+-#}
+
+{# Shows a list of all given terms of a taxonomy. An icon is shown in front of each term. This icon needs to be given as a name of a Bootstrap icon. #}
+{% component portfolio.terms_list(terms, icon, maximum_amount=0, minimum_amount=0, ctx) %}
+<div class="flex flex-wrap justify-center flex-row gap-x-7 gap-y-5 mt-6 mb-6">
+    {% for term in terms %}
+    {# Show term only if its item count is between minimum and maximum amount (if those parameters are given) #}
+    {% if (not minimum_amount or term.pages | length >= minimum_amount) and (not maximum_amount or term.pages | length
+    <= maximum_amount) %} <span class="text-bold flex items-center space-x-1">
+        {{ <content.icon id={icon} ctx={ctx} /> }}<a href="{{ term.permalink | safe }}" class="no-underline hover:underline">
+        {{ term.name }}
+        </a><sup>{{ term.pages | length }}</sup></span>
+        {% endif %}
+        {% endfor %}
+</div>
+{% endcomponent portfolio.terms_list %}
+
+{# Shows a list of all given terms of a taxonomy with the projects terms icon in front of each term. #}
+{% component portfolio.terms_list_projects(terms, ctx) %}
+{{ <portfolio.terms_list terms={terms} icon="inboxes" ctx={ctx} /> }}
+{% endcomponent portfolio.terms_list_projects %}
+
+{# Shows a list of all given terms of a taxonomy with the skills terms icon in front of each term. #}
+{% component portfolio.terms_list_skills(terms, maximum_amount=0, minimum_amount=0, ctx) %}
+{{ <portfolio.terms_list terms={terms} maximum_amount={maximum_amount} minimum_amount={minimum_amount} icon="tag" ctx={ctx} /> }}
+{% endcomponent portfolio.terms_list_skills %}
+
+{# Shows a list of all given terms of a taxonomy with the tags terms icon in front of each term. #}
+{% component portfolio.terms_list_blog_tags(terms, ctx) %}
+{{ <portfolio.terms_list terms={terms} icon="tag" ctx={ctx} /> }}
+{% endcomponent portfolio.terms_list_blog_tags %}
+
+{# Shows a list of all given terms with at least 'threshold' items of a taxonomy with the skills terms icon in front of each term. #}
+{% component portfolio.terms_list_skills_main(terms, threshold, ctx) %}
+{{ <portfolio.terms_list_skills terms={terms} minimum_amount={threshold} ctx={ctx} /> }}
+{% endcomponent portfolio.terms_list_skills_main %}
+
+{# Shows a list of all given terms with less than 'threshold' items of a taxonomy with the skills terms icon in front of each term. #}
+{% component portfolio.terms_list_skills_other(terms, threshold, ctx) %}
+{{ <portfolio.terms_list_skills terms={terms} maximum_amount={threshold - 1} ctx={ctx} /> }}
+{% endcomponent portfolio.terms_list_skills_other %}
+
+{% component portfolio.list_taxonomy_elements(kind, elements, ctx) %}
+{% for element in elements %}
+<div class="py-1">
+    {{ <content.icon id="tag" ctx={ctx} /> }}
+    <a class="items-center no-underline hover:underline" href="{{ get_taxonomy_url(kind=kind, term=element, lang=ctx.lang) }}">
+        <span class="">{{ element }}</span>
+</a>
+</div>
+{% endfor %}
+{% endcomponent portfolio.list_taxonomy_elements %}
+
+{# Shows the given skills that are part of a project. #}
+{% component portfolio.project_list_skills(skills, ctx) %}
+<div class="flex flex-row flex-wrap gap-x-7">
+    {{ <portfolio.list_taxonomy_elements kind="skills" elements={skills} ctx={ctx} /> }}
+</div>
+{% endcomponent portfolio.project_list_skills %}
+
+{# Shows the overview tile for a project page. #}
+{% component portfolio.project_tile(page, ctx) %}
+<div
+    class="border border-2 border-base-300 rounded-xl p-5 shadow-2xl transform transition duration-500 hover:scale-105 bg-base-200">
+    <div class="flex flex-col justify-center">
+        <h2 class="text-2xl text-bold pt-0"><a href='{{ page.permalink }}' class="no-underline">{{ page.title }}</a></h2>
+
+        <!-- Project type and date -->
+        {% if page.extra.date_start %}
+        <div class="flex flex-wrap space-x-6 pl-1">
+            {% if page.taxonomies.projects %}
+            <span class="flex items-center whitespace-nowrap">
+                {% for project in page.taxonomies.projects %}
+                {{ <content.icon id="inboxes" ctx={ctx} /> }}
+                <a class="py-1 items-center no-underline hover:underline" href="{{ get_taxonomy_url(kind='projects', term=project, lang=ctx.lang) }}">
+                    {{project}}
+                </a>
+                {% endfor %}
+            </span>
+            {% endif -%}
+
+            <span class="flex items-center whitespace-nowrap">
+                {{ <content.icon id="calendar_range" ctx={ctx} /> }}
+                <span><time datetime="{{ page.date }}">{% set year_start = page.extra.date_start | date(format="%Y") %}{% set year_end = page.date | date(format="%Y") %}{% if year_start != year_end %}{{ year_start }} - {% endif %}{{ year_end }}</time></span>
+            </span>
+        </div>
+        {% endif %}
+
+        <span>
+            {% if page.extra.image %}
+            <img class="h-auto w-48 rounded-lg lg:float-right lg:ml-4 my-1"
+                src="{{ <content.base_path ctx={ctx} /> }}images/{{page.extra.image}}" />
+            {% endif %}
+            <p class="text-bold mt-2">{{ page.description | markdown(inline=true) | safe }}</p>
+
+            <!-- Read more link -->
+            <div class="flex items-center w-1/3 mb-2">
+                <a href='{{ page.permalink }}' class="no-underline">
+                    {{ <content.translate value="Read More" ctx={ctx} /> }}
+                    {{ <content.icon id="arrow_right" class="ml-2 h-5 w-5" ctx={ctx} /> }}
+                </a>
+            </div>
+
+            <!-- Skills & Technologies Section -->
+            {% if page.taxonomies.skills %}
+            <h3>{{ <content.translate value="skills_technologies" ctx={ctx} /> }}</h3>
+            {{ <portfolio.project_list_skills skills={page.taxonomies.skills} ctx={ctx} /> }}
+            {% endif %}
+
+        </span>
+    </div>
+</div>
+{% endcomponent portfolio.project_tile %}

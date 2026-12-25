@@ -239,11 +239,12 @@ In the `config.toml` file it needs to be selected then:
 theme = "project-portfolio"
 ```
 
-Create the files `projects.md` and `skills.md` in your `content` directory that are used to show the "Projects" and "Skills" [taxonomies](https://www.getzola.org/documentation/content/taxonomies/). They both need a title and can optionally get a descriptive text that will be shown above the terms of the taxonomy. See the following `projects.md` file as an example:
+Create the files `projects.md` and `skills.md` in your `content` directory that are used to show the "Projects" and "Skills" [taxonomies](https://www.getzola.org/documentation/content/taxonomies/). They both need a title and can optionally get a descriptive text that will be shown above the terms of the taxonomy. They need to be excluded from rendering, as the pages at those paths are already created by the taxonomies. See the following `projects.md` file as an example:
 
 ```markdown
 +++
 title = "Projects"
+render = false
 +++
 
 The title and the text of this page can be adapted by changing the
@@ -336,3 +337,5 @@ Zola 0.23 removed macros and shortcodes and has a new version of the template la
 3. **Shortcodes:** Replace the shortcodes in the markdown files by components: `{% badge_info(icon=true) %}Text{% end %}` becomes `{% <badge_info icon={true}> %}Text{% </badge_info> %}` and `{{ icon(type="info") }}` becomes `{{ <icon type="info" /> }}`. Any other template syntax in the content (e.g., in code blocks) must be surrounded by `{% raw %}` and `{% endraw %}`.
 4. **Date formats:** If you have an own `language_date_format` in your `i18n` files, change it to a [Unicode date pattern](https://unicode.org/reports/tr35/tr35-dates.html#Date_Field_Symbol_Table), e.g., `d. MMMM y` instead of `%-d. %B %Y`.
 5. **Own templates:** Replace the macro calls by components. The names are still the same, but the parameters `i18n`, `i18n_user`, and `icons` are replaced by `ctx`: `{{ content::icon(id="tag", icons=icons) }}` becomes `{{ <content.icon id="tag" ctx={ctx} /> }}`. The variable `i18n` now already contains the translations of your website. See the [migration guide of Tera](https://github.com/Keats/tera/blob/master/MIGRATION.md) for all other changes.
+6. **Components for projects and skills:** The macros from the file `macros.html` are now components with the prefix `portfolio`: `{{ macros::project_tile(page=page, i18n=i18n, i18n_user=i18n_user, icons=icons) }}` becomes `{{ <portfolio.project_tile page={page} ctx={ctx} /> }}`. The import of `macros.html` is not needed anymore.
+7. **Path collisions:** Zola does not allow anymore that two pages have the same path. Hence, add `render = false` to the files `projects.md` and `skills.md` as well as to the `_index.md` files in the `projects` directory, if they do not have it already. The pages at those paths are created by the taxonomies.

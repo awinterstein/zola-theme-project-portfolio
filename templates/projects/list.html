@@ -1,4 +1,3 @@
-{% import "macros.html" as macros %}
 {% extends "base.html" %}
 
 {% block content %}
@@ -9,7 +8,7 @@
     <h1>{{ page.title }}</h1>
 
     <div class="text-bold mt-4">{{ page.content | safe }}</div>
-    {{ macros::terms_list_projects(terms=terms, icons=icons) }}
+    {{ <portfolio.terms_list_projects terms={terms} ctx={ctx} /> }}
 
     <!-- List the top projects -->
     <div class="flex flex-col gap-y-6 w-full mt-10">
@@ -17,7 +16,7 @@
     {% for project_type in categories.items %}
         {% for project_page in project_type.pages %}
             {%if project_page.extra.top_project%}
-                {{ macros::project_tile(page=project_page, i18n=i18n, i18n_user=i18n_user, icons=icons) }}
+                {{ <portfolio.project_tile page={project_page} ctx={ctx} /> }}
             {%endif%}
         {% endfor %}
     {% endfor %}
