@@ -2,7 +2,7 @@
 
 > You can find this theme on [Codeberg](https://codeberg.org/winterstein/zola-theme-project-portfolio) and [Github](https://github.com/awinterstein/zola-theme-project-portfolio).
 
-A [Zola](https://www.getzola.org/) theme built with [Tailwind CSS](https://tailwindcss.com/) and [DaisyUI](https://daisyui.com) for presenting the project portfolio of a freelancer, for example. The theme is based on the [Blow](https://www.getzola.org/themes/blow/) theme that was created by Thomas Chartron and on my generic [Daisy](https://codeberg.org/winterstein/zola-theme-daisy) theme. It extends the [Daisy](https://codeberg.org/winterstein/zola-theme-daisy) with specific pages, taxonomies and shortcodes for managing a project portfolio and supports all color schemes of the [Daisy](https://codeberg.org/winterstein/zola-theme-daisy) as well.
+A [Zola](https://www.getzola.org/) theme built with [Tailwind CSS](https://tailwindcss.com/) and [DaisyUI](https://daisyui.com) for presenting the project portfolio of a freelancer, for example. The theme is based on the [Blow](https://www.getzola.org/themes/blow/) theme that was created by Thomas Chartron and on my generic [Daisy](https://codeberg.org/winterstein/zola-theme-daisy) theme. It extends the [Daisy](https://codeberg.org/winterstein/zola-theme-daisy) with specific pages, taxonomies and components for managing a project portfolio and supports all color schemes of the [Daisy](https://codeberg.org/winterstein/zola-theme-daisy) as well.
 
 ![Screenshot of a project page example](screenshot.png)
 
@@ -24,6 +24,8 @@ Check out the [live demo of the example project](https://awinterstein.github.io/
 ## Quick Start
 
 For starting to create a new Zola website using this theme, the easiest approach is to just checkout / fork the [example repository](https://codeberg.org/winterstein/zola-theme-project-portfolio-example) and adapt it to your needs. That repository already contains a minimal structure and configuration for the Zola-based website and can directly be built and deployed to [Netlify](https://www.netlify.com/) and Github pages.
+
+The theme needs Zola 0.23.5 or newer. Use the [release v2](https://codeberg.org/winterstein/zola-theme-project-portfolio/releases) of the theme for older versions of Zola and see [Upgrading](#upgrading-from-version-2), if you already have a website that is based on the theme.
 
 ## Configuration
 
@@ -77,6 +79,10 @@ description = "Beispiel- und Demoseite des Projekt-Portfolio-Themas für Zola."
 build_search_index = true
 generate_feeds = true
 
+# the search settings are not inherited from the default language
+# (the search would not work in this language without them)
+search = { index_format = "elasticlunr_json" }
+
 # also any taxonomies of your default language need to
 # be defined for the additional language as well
 taxonomies = [
@@ -104,11 +110,25 @@ index_format = "elasticlunr_json"
 # you need to enable search at all your language sections as well
 [languages.de]
 build_search_index = true
+search = { index_format = "elasticlunr_json" }
 ```
 
 As soon as `build_search_index` is enabled, the search indices are created for all languages that have this variable enabled in their section in the `config.toml` and the search bar is shown in the navbar of the website.
 
 Just be aware, that you need to add an [Elasticlunr.js](http://elasticlunr.com/)-compatible [Lunr Languages](https://github.com/weixsong/lunr-languages) file to your `static` directory, if you are using other languages than English and German. See the corresponding repository for the [`min` files](https://github.com/weixsong/lunr-languages/tree/master/min). Feel free to add support for your languages to the theme as well, via a pull-request.
+
+### Syntax Highlighting
+
+Add the following to your configuration, to have code blocks with the colors of the selected color scheme:
+
+```toml
+[markdown.highlighting]
+style = "class"
+theme = "project-portfolio"
+extra_themes = ["themes/project-portfolio/syntax-theme.json"]
+```
+
+These settings need to be in the configuration of your website, as Zola only takes the `[extra]` section from a theme. See the [documentation of Zola](https://www.getzola.org/documentation/content/syntax-highlighting/#adding-extra-grammars-and-themes) for more information on the settings.
 
 ### Navbar
 
@@ -176,15 +196,6 @@ notice = "This is my <b>copyright</b> notice."
 
 HTML can be used there.
 
-### Syntax Highlighting
-
-The theme makes use of Zola code highlighting feature and supports setting a different color scheme depending on whether a light or dark theme is active. Just enable syntax highlighting the following way:
-
-```toml
-highlight_code = true
-highlight_theme = "css"
-```
-
 ### Index Page
 
 A title and text can be added to the index page by creating a file `_index.md` in the `content` directory. Additionally, a slogan and an image an be configured in the `config.toml`:
@@ -197,6 +208,17 @@ image_alt = "Placeholder text describing the index's image."
 ```
 
 You can also created a completely different index page, by overwriting the `index.html` template in the template directory of your site. Just inherit from the `page.html` template of the theme.
+
+## Badges and Icons
+
+The following [components](https://keats.github.io/tera/#components) can be used in the markdown files:
+
+```jinja
+{% <badge_info icon={true}> %}This is an info text.{% </badge_info> %}
+{{ <icon type="calendar" /> }}
+```
+
+There are the badges `badge_info`, `badge_success`, `badge_warning`, and `badge_error` with an optional icon, and the badges `badge_primary`, `badge_secondary`, `badge_accent`, and `badge_neutral` without an icon. See the [`icons.toml`](icons.toml) for all available icons.
 
 ## Details on Using the Theme
 
@@ -276,7 +298,7 @@ The generated project site would then look like this:
 The page template can be extended with custom CSS or JavaScript files (or code) by inheriting the template and overwriting the blocks `extra_headers` or `extra_javascript`. The content of `extra_headers` will be added at the end of the `<head>` section of each page, while the content of `extra_javascript` will be added at the end of the `<body>` section of each page.
 
 ```html
-{% extends "daisy/templates/base.html" %}
+{% extends "project-portfolio/templates/base.html" %}
 
 {% block extra_headers %}
 <!-- add an own stylesheet for example -->
@@ -291,3 +313,26 @@ The page template can be extended with custom CSS or JavaScript files (or code) 
 ```
 
 In most cases, however, you would probably not extent the `base` template, but the more specific templates like `page`, `section`, or `index`. As they are themselves derived from the `base` template you can override the `extra_headers` and `extra_javascript` blocks the same way in those cases.
+
+If you write your own templates, you can use the components of the theme in them, for example to show an icon or the cards for a list of pages:
+
+```jinja
+{% extends "project-portfolio/templates/section.html" %}
+
+{% block content %}
+<h1>{{ <content.icon id="calendar" ctx={ctx} /> }} {{ section.title }}</h1>
+{{ <content.cards pages={section.pages} ctx={ctx} /> }}
+{% endblock %}
+```
+
+Components cannot access the variables of the page, such as the language or the translations. Hence, the theme collects everything they need in the variable `ctx`. It is already defined in every template that extends one of the theme's templates, so you only need to pass it on with `ctx={ctx}`.
+
+## Upgrading from Version 2
+
+Zola 0.23 removed macros and shortcodes and has a new version of the template language. Websites based on the theme need the following changes:
+
+1. **Syntax highlighting:** Replace `highlight_code` and `highlight_theme` in the `config.toml` with the settings from [Syntax Highlighting](#syntax-highlighting). Some language names changed as well (e.g., `jinja` instead of `jinja2`).
+2. **Search:** Add `search = { index_format = "elasticlunr_json" }` to every additional language.
+3. **Shortcodes:** Replace the shortcodes in the markdown files by components: `{% badge_info(icon=true) %}Text{% end %}` becomes `{% <badge_info icon={true}> %}Text{% </badge_info> %}` and `{{ icon(type="info") }}` becomes `{{ <icon type="info" /> }}`. Any other template syntax in the content (e.g., in code blocks) must be surrounded by `{% raw %}` and `{% endraw %}`.
+4. **Date formats:** If you have an own `language_date_format` in your `i18n` files, change it to a [Unicode date pattern](https://unicode.org/reports/tr35/tr35-dates.html#Date_Field_Symbol_Table), e.g., `d. MMMM y` instead of `%-d. %B %Y`.
+5. **Own templates:** Replace the macro calls by components. The names are still the same, but the parameters `i18n`, `i18n_user`, and `icons` are replaced by `ctx`: `{{ content::icon(id="tag", icons=icons) }}` becomes `{{ <content.icon id="tag" ctx={ctx} /> }}`. The variable `i18n` now already contains the translations of your website. See the [migration guide of Tera](https://github.com/Keats/tera/blob/master/MIGRATION.md) for all other changes.
