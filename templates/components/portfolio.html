@@ -5,10 +5,10 @@
 -#}
 
 {#
-    Shows a list of all given terms of a taxonomy as tags. If an icon is given (as a name of a Bootstrap icon), it is shown in
-    front of each term. The tags are outlined, or filled if 'main' is set.
+    Shows a list of all given terms of a taxonomy as tags. The icon (given as a name of a Bootstrap icon) is shown in front of
+    each term. No icon is shown, if it is empty. The tags are outlined, or filled if 'main' is set.
 #}
-{% component portfolio.terms_list(terms, icon="", maximum_amount=0, minimum_amount=0, main=false, ctx) %}
+{% component portfolio.terms_list(terms, icon="tag", maximum_amount=0, minimum_amount=0, main=false, ctx) %}
 <div class="flex flex-wrap justify-center flex-row gap-3 mt-6 mb-6">
     {% for term in terms %}
     {# Show term only if its item count is between minimum and maximum amount (if those parameters are given) #}
@@ -50,7 +50,7 @@
 {# Shows the given elements of a taxonomy as tags. #}
 {% component portfolio.list_taxonomy_elements(kind, elements, ctx) %}
 {% for element in elements %}
-<a class="badge ws-tag" href="{{ get_taxonomy_url(kind=kind, term=element, lang=ctx.lang) }}">{{ element }}</a>
+<a class="badge ws-tag" href="{{ get_taxonomy_url(kind=kind, term=element, lang=ctx.lang) }}">{{ <content.icon id="tag" class="mr-0!" ctx={ctx} /> }}{{ element }}</a>
 {% endfor %}
 {% endcomponent portfolio.list_taxonomy_elements %}
 
