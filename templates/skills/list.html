@@ -4,15 +4,15 @@
 
 {%- set page = get_page(path="skills.md", lang=lang) -%}
 <div class="flex items-center flex-col mt-10 px-4">
-  <h1>{{ page.title }}</h1>
+  <h1 class="text-center">{{ page.title }}</h1>
 
   <div class="text-bold mt-4">{{ page.content | safe }}</div>
 
   {%- if config.extra.main_skills_threshold -%}
-  <h2>{{ <content.translate value="Main Skills" ctx={ctx} /> }}</h2>
+  <h2 class="text-center">{{ <content.translate value="Main Skills" ctx={ctx} /> }}</h2>
   {{ <portfolio.terms_list_skills_main terms={terms} threshold={config.extra.main_skills_threshold} ctx={ctx} /> }}
 
-  <h2>{{ <content.translate value="Other Skills" ctx={ctx} /> }}</h2>
+  <h2 class="text-center">{{ <content.translate value="Other Skills" ctx={ctx} /> }}</h2>
   {{ <portfolio.terms_list_skills_other terms={terms} threshold={config.extra.main_skills_threshold} ctx={ctx} /> }}
   {% else %}
   {{ <portfolio.terms_list_skills terms={terms} ctx={ctx} /> }}

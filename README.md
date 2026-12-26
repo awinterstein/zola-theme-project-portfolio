@@ -265,6 +265,13 @@ It would be shown with the configured title and content like this above the term
 
 The `skills.md` file can be created the same way. The corresponding page will just show the terms of the skills taxonomy instead of the terms of the projects taxonomy then.
 
+To emphasize the most important skills, set the minimum number of projects for them in the `config.toml` file. The skills page then shows them first, as filled tags below the title "Main Skills":
+
+```toml
+[extra]
+main_skills_threshold = 5
+```
+
 Finally, create the first project page in the `content` directory:
 
 ```markdown

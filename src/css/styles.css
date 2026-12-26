@@ -282,6 +282,21 @@ table :where(thead, tfoot) {
         padding: 0.25rem 0.875rem;
         font-size: 0.9375rem;
     }
+
+    /* Filled tag for the main skills on the skills page */
+    &.ws-tag--main {
+        --badge-bg: var(--color-accent);
+        color: var(--color-accent-content);
+
+        &:hover {
+            --badge-bg: var(--ws-accent-hover, color-mix(in oklab, var(--color-accent) 85%, var(--color-accent-content)));
+            border-color: var(--badge-bg);
+        }
+
+        sup {
+            color: inherit;
+        }
+    }
 }
 
 /* Contact icons */
